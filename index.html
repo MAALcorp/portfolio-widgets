@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alonso Vilca — Starter Pack Card</title>
+  <style>
+    :root {
+      --bg: #F5F2EC;
+      --surface: #FFFFFF;
+      --ink: #2E2D29;
+      --muted: #7C7468;
+      --border: #E0D8CA;
+      --common: #6B7280;
+      --common-bg: #F1EFEA;
+      --uncommon: #466862;
+      --uncommon-bg: #E6EFECEB;
+      --rare: #5E4B75;
+      --rare-bg: #EFEBF5;
+      --ultra: #A65E40;
+      --ultra-bg: #FBF1EA;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 310px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .scene {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      perspective: 1100px;
+      cursor: pointer;
+    }
+
+    .card-wrap {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: var(--radius);
+    }
+
+    .scene.is-flipped .card-wrap {
+      transform: rotateY(180deg);
+    }
+
+    .scene.is-drawing .card-wrap {
+      animation: cardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.92) rotate(-2deg); opacity: 0.45; }
+      65% { transform: scale(1.02) rotate(0.6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 8px 24px rgba(46, 45, 41, 0.08);
+    }
+
+    /* Ultra-rare subtle foil frame */
+    .widget[data-rarity="ultra"] .face {
+      border-color: #D2A074;
+      box-shadow: 0 10px 28px rgba(166, 94, 64, 0.18), 0 0 0 1px rgba(235, 198, 134, 0.55) inset;
+    }
+
+    .front img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .scene:hover .front img {
+      transform: scale(1.025);
+    }
+
+    /* Subtle animated foil sheen for rare & ultra-rare */
+    .sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(
+        118deg,
+        transparent 28%,
+        rgba(255, 245, 220, 0.28) 46%,
+        rgba(255, 215, 175, 0.18) 54%,
+        transparent 72%
+      );
+      background-size: 240% 240%;
+      transition: opacity 0.3s ease;
+    }
+
+    .widget[data-rarity="rare"] .sheen {
+      opacity: 0.45;
+      animation: sheenSweep 6s ease-in-out infinite;
+    }
+
+    .widget[data-rarity="ultra"] .sheen {
+      opacity: 0.85;
+      animation: sheenSweep 3.8s ease-in-out infinite;
+    }
+
+    @keyframes sheenSweep {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(26, 25, 22, 0.78) 0%,
+        rgba(26, 25, 22, 0.28) 32%,
+        rgba(26, 25, 22, 0.0) 58%
+      );
+      pointer-events: none;
+    }
+
+    .top-row {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .badge-num {
+      background: rgba(245, 242, 236, 0.88);
+      color: var(--ink);
+    }
+
+    .badge-rarity {
+      background: rgba(245, 242, 236, 0.92);
+      color: var(--common);
+    }
+
+    .widget[data-rarity="uncommon"] .badge-rarity { color: var(--uncommon); background: rgba(230, 239, 236, 0.94); }
+    .widget[data-rarity="rare"] .badge-rarity { color: var(--rare); background: rgba(239, 235, 245, 0.94); }
+    .widget[data-rarity="ultra"] .badge-rarity { color: var(--ultra); background: rgba(251, 241, 234, 0.96); }
+
+    .front-meta {
+      position: absolute;
+      left: 13px;
+      right: 13px;
+      bottom: 12px;
+      color: #F8F6F1;
+      pointer-events: none;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .card-hint {
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: rgba(245, 242, 236, 0.82);
+    }
+
+    /* Back face */
+    .back {
+      transform: rotateY(180deg);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(160deg, #FFFFFF 0%, #F5F2EC 100%);
+    }
+
+    .back-eyebrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .odds-pill {
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--common-bg);
+      color: var(--ink);
+      font-size: 9.5px;
+    }
+
+    .back-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .back-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .back-fact {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #4A453E;
+    }
+
+    .back-stat {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(224, 216, 202, 0.35);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .back-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Controls bar */
+    .controls {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .collection {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .dot.unlocked[data-r="common"] { background: var(--common); }
+    .dot.unlocked[data-r="uncommon"] { background: var(--uncommon); }
+    .dot.unlocked[data-r="rare"] { background: var(--rare); }
+    .dot.unlocked[data-r="ultra"] { background: var(--ultra); box-shadow: 0 0 0 2px rgba(210, 160, 116, 0.35); }
+    .dot.current { transform: scale(1.28); }
+
+    .btn-pull {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .btn-pull:hover {
+      background: #EAE4D9;
+      border-color: #CFC4B2;
+    }
+
+    .btn-pull:active {
+      transform: scale(0.96);
+    }
+
+    .toast {
+      height: 14px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ultra);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-wrap, .front img, .sheen, .dot, .btn-pull { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="widget" id="widget" data-rarity="common">
+    <div class="scene" id="scene" role="button" tabindex="0" aria-label="Flip collectible card for fun fact">
+      <div class="card-wrap" id="cardWrap">
+        <div class="face front">
+          <img id="cardImg" src="card_01_common.jpg" alt="Alonso Vilca portrait card" />
+          <div class="sheen" aria-hidden="true"></div>
+          <div class="scrim" aria-hidden="true"></div>
+          <div class="top-row">
+            <span class="badge badge-num" id="cardNum">#01 / 04</span>
+            <span class="badge badge-rarity" id="cardRarity">Common</span>
+          </div>
+          <div class="front-meta">
+            <div class="card-title" id="cardTitle">Service &amp; Research</div>
+            <div class="card-hint">Tap card to flip · Fun fact inside</div>
+          </div>
+        </div>
+
+        <div class="face back">
+          <div class="back-eyebrow">
+            <span id="backNum">CARD #01</span>
+            <span class="odds-pill" id="backOdds">50% drop</span>
+          </div>
+          <div class="back-body">
+            <div class="back-title" id="backTitle">Service &amp; Research</div>
+            <p class="back-fact" id="backFact"></p>
+            <div class="back-stat" id="backStat"></div>
+          </div>
+          <div class="back-foot">
+            <span id="backTag">Starter Pack · v1</span>
+            <span>Tap to flip back ↺</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="collection" title="Cards discovered on this device">
+        <div class="dots" id="dots"></div>
+        <span id="counter">0 / 4</span>
+      </div>
+      <button class="btn-pull" id="pullBtn" type="button">Pull another ↻</button>
+    </div>
+
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const DECK = [
+      {
+        id: 'common',
+        num: '01',
+        rarityLabel: 'Common',
+        weight: 50,
+        odds: '50% drop',
+        title: 'Service & Research',
+        img: 'card_01_common.jpg',
+        fact: 'Most likely turning a messy post-it wall into a clean blueprint right now. Trained in Industrial Design, Animation & Human-Centered Design.',
+        stat: 'Perk: Translates chaos between users, business & real-world constraints.',
+        tag: 'Real photo'
+      },
+      {
+        id: 'uncommon',
+        num: '02',
+        rarityLabel: 'Uncommon',
+        weight: 25,
+        odds: '25% drop',
+        title: 'Workshop & Maker',
+        img: 'card_02_uncommon.jpg',
+        fact: 'Still firmly believes cardboard, masking tape, and 15 minutes beat a 40-slide deck.',
+        stat: 'Perk: Prototypes fast with whatever is on the desk.',
+        tag: 'Placeholder · replace later'
+      },
+      {
+        id: 'rare',
+        num: '03',
+        rarityLabel: 'Rare',
+        weight: 15,
+        odds: '15% drop',
+        title: 'Boardgamer',
+        img: 'card_03_rare.jpg',
+        fact: 'Will gladly teach you the rules in three minutes—and secretly take notes on every mechanic that breaks.',
+        stat: 'Perk: Spots playful loops in everyday systems.',
+        tag: 'Placeholder · replace later'
+      },
+      {
+        id: 'ultra',
+        num: '04',
+        rarityLabel: 'Ultra-Rare',
+        weight: 10,
+        odds: '10% drop',
+        title: 'Off-Duty Cyclist',
+        img: 'card_04_ultrarare.jpg',
+        fact: 'Ultra-rare pull! Best design ideas usually show up halfway through a coastal ride with headphones on.',
+        stat: 'Perk: +20 clarity after fresh air & overcast skies.',
+        tag: 'Placeholder · replace later'
+      }
+    ];
+
+    const STORE_KEY = 'alonso_starter_pack_seen_v1';
+    const widget = document.getElementById('widget');
+    const scene = document.getElementById('scene');
+    const cardImg = document.getElementById('cardImg');
+    const cardNum = document.getElementById('cardNum');
+    const cardRarity = document.getElementById('cardRarity');
+    const cardTitle = document.getElementById('cardTitle');
+    const backNum = document.getElementById('backNum');
+    const backOdds = document.getElementById('backOdds');
+    const backTitle = document.getElementById('backTitle');
+    const backFact = document.getElementById('backFact');
+    const backStat = document.getElementById('backStat');
+    const backTag = document.getElementById('backTag');
+    const dotsEl = document.getElementById('dots');
+    const counterEl = document.getElementById('counter');
+    const pullBtn = document.getElementById('pullBtn');
+    const toastEl = document.getElementById('toast');
+
+    let currentCard = null;
+    let seen = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+      if (Array.isArray(saved)) saved.forEach(id => seen.add(id));
+    } catch (_) {}
+
+    function saveSeen() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(seen))); } catch (_) {}
+    }
+
+    function weightedPick(excludeId) {
+      // Weighted random draw honoring exact drop rates; avoid repeating same card on manual pull when possible
+      const pool = excludeId && DECK.length > 1 ? DECK.filter(c => c.id !== excludeId) : DECK;
+      const total = pool.reduce((s, c) => s + c.weight, 0);
+      let r = Math.random() * total;
+      for (const c of pool) {
+        r -= c.weight;
+        if (r <= 0) return c;
+      }
+      return pool[0];
+    }
+
+    function renderDots() {
+      dotsEl.innerHTML = '';
+      for (const c of DECK) {
+        const d = document.createElement('span');
+        d.className = 'dot' + (seen.has(c.id) ? ' unlocked' : '') + (currentCard && currentCard.id === c.id ? ' current' : '');
+        d.setAttribute('data-r', c.id);
+        d.title = seen.has(c.id) ? `${c.title} (${c.rarityLabel})` : 'Undiscovered';
+        dotsEl.appendChild(d);
+      }
+      counterEl.textContent = `${seen.size} / ${DECK.length}`;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    function renderCard(card, animate) {
+      const wasComplete = seen.size === DECK.length;
+      currentCard = card;
+      const isNew = !seen.has(card.id);
+      seen.add(card.id);
+      saveSeen();
+
+      scene.classList.remove('is-flipped');
+      widget.setAttribute('data-rarity', card.id);
+      cardImg.src = card.img;
+      cardImg.alt = `${card.title} — ${card.rarityLabel} card`;
+      cardNum.textContent = `#${card.num} / 0${DECK.length}`;
+      cardRarity.textContent = card.rarityLabel;
+      cardTitle.textContent = card.title;
+      backNum.textContent = `CARD #${card.num}`;
+      backOdds.textContent = card.odds;
+      backTitle.textContent = card.title;
+      backFact.textContent = card.fact;
+      backStat.textContent = card.stat;
+      backTag.textContent = card.tag;
+
+      renderDots();
+
+      if (animate) {
+        scene.classList.remove('is-drawing');
+        void scene.offsetWidth;
+        scene.classList.add('is-drawing');
+      }
+
+      if (!wasComplete && seen.size === DECK.length) {
+        showToast('Full Starter Pack unlocked (4/4)!');
+      } else if (card.id === 'ultra' && isNew) {
+        showToast('Ultra-Rare card pulled! (10% odds)');
+      } else if (isNew && animate) {
+        showToast(`New card unlocked: ${card.rarityLabel}`);
+      }
+    }
+
+    function toggleFlip() {
+      scene.classList.toggle('is-flipped');
+    }
+
+    scene.addEventListener('click', toggleFlip);
+    scene.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleFlip();
+      }
+    });
+
+    pullBtn.addEventListener('click', () => {
+      const next = weightedPick(currentCard ? currentCard.id : null);
+      renderCard(next, true);
+    });
+
+    // Subtle pointer tilt on hover (disabled when flipped or reduced motion)
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const wrap = document.getElementById('cardWrap');
+      scene.addEventListener('mousemove', (e) => {
+        if (scene.classList.contains('is-flipped')) { wrap.style.transform = ''; return; }
+        const rect = scene.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        wrap.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+      });
+      scene.addEventListener('mouseleave', () => {
+        wrap.style.transform = '';
+      });
+    }
+
+    // Initial weighted draw on load
+    renderCard(weightedPick(null), false);
+  </script>
+</body>
+</html>
