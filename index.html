@@ -6,7 +6,7 @@
   <title>Alonso Vilca — Starter Pack Card</title>
   <style>
     :root {
-      --bg: #F5F2EC;
+      --bg: transparent;
       --surface: #FFFFFF;
       --ink: #2E2D29;
       --muted: #7C7468;
@@ -14,7 +14,7 @@
       --common: #6B7280;
       --common-bg: #F1EFEA;
       --uncommon: #466862;
-      --uncommon-bg: #E6EFECEB;
+      --uncommon-bg: #E6EFEC;
       --rare: #5E4B75;
       --rare-bg: #EFEBF5;
       --ultra: #A65E40;
@@ -27,7 +27,7 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: var(--bg);
+      background: #FAF9F7;
       color: var(--ink);
       font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       display: flex;
@@ -37,20 +37,28 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Scales fluidly to fit BOTH narrow (210px) and short (320px) Notion/Super embeds */
     .widget {
       width: 100%;
+      height: 100%;
       max-width: 310px;
-      padding: 8px;
+      max-height: 468px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
+      justify-content: center;
     }
 
     .scene {
-      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-width: 100%;
       aspect-ratio: 3 / 4;
-      perspective: 1100px;
+      height: auto;
+      max-height: 100%;
+      perspective: 1000px;
       cursor: pointer;
     }
 
@@ -59,7 +67,8 @@
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
       border-radius: var(--radius);
     }
 
@@ -68,12 +77,12 @@
     }
 
     .scene.is-drawing .card-wrap {
-      animation: cardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: cardPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes cardPop {
-      0% { transform: scale(0.92) rotate(-2deg); opacity: 0.45; }
-      65% { transform: scale(1.02) rotate(0.6deg); opacity: 1; }
+      0% { transform: scale(0.93) rotate(-1.5deg); opacity: 0.5; }
+      65% { transform: scale(1.015) rotate(0.5deg); opacity: 1; }
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
 
@@ -86,13 +95,12 @@
       overflow: hidden;
       background: var(--surface);
       border: 1.5px solid var(--border);
-      box-shadow: 0 8px 24px rgba(46, 45, 41, 0.08);
+      box-shadow: 0 6px 18px rgba(46, 45, 41, 0.08);
     }
 
-    /* Ultra-rare subtle foil frame */
     .widget[data-rarity="ultra"] .face {
       border-color: #D2A074;
-      box-shadow: 0 10px 28px rgba(166, 94, 64, 0.18), 0 0 0 1px rgba(235, 198, 134, 0.55) inset;
+      box-shadow: 0 8px 22px rgba(166, 94, 64, 0.18), 0 0 0 1px rgba(235, 198, 134, 0.55) inset;
     }
 
     .front img {
@@ -101,14 +109,14 @@
       object-fit: cover;
       object-position: center top;
       display: block;
-      transition: transform 0.5s ease;
+      transition: transform 0.45s ease;
     }
 
     .scene:hover .front img {
-      transform: scale(1.025);
+      transform: scale(1.02);
     }
 
-    /* Subtle animated foil sheen for rare & ultra-rare */
+    /* Subtle animated foil sheen (no backdrop-filter to avoid iframe compositor artifacts) */
     .sheen {
       position: absolute;
       inset: 0;
@@ -117,23 +125,16 @@
       background: linear-gradient(
         118deg,
         transparent 28%,
-        rgba(255, 245, 220, 0.28) 46%,
-        rgba(255, 215, 175, 0.18) 54%,
+        rgba(255, 245, 220, 0.25) 46%,
+        rgba(255, 215, 175, 0.16) 54%,
         transparent 72%
       );
       background-size: 240% 240%;
       transition: opacity 0.3s ease;
     }
 
-    .widget[data-rarity="rare"] .sheen {
-      opacity: 0.45;
-      animation: sheenSweep 6s ease-in-out infinite;
-    }
-
-    .widget[data-rarity="ultra"] .sheen {
-      opacity: 0.85;
-      animation: sheenSweep 3.8s ease-in-out infinite;
-    }
+    .widget[data-rarity="rare"] .sheen { opacity: 0.4; animation: sheenSweep 6s ease-in-out infinite; }
+    .widget[data-rarity="ultra"] .sheen { opacity: 0.78; animation: sheenSweep 3.8s ease-in-out infinite; }
 
     @keyframes sheenSweep {
       0%, 100% { background-position: 0% 50%; }
@@ -146,75 +147,57 @@
       background: linear-gradient(
         to top,
         rgba(26, 25, 22, 0.78) 0%,
-        rgba(26, 25, 22, 0.28) 32%,
-        rgba(26, 25, 22, 0.0) 58%
+        rgba(26, 25, 22, 0.25) 34%,
+        rgba(26, 25, 22, 0) 60%
       );
       pointer-events: none;
     }
 
     .top-row {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: 8px;
+      left: 8px;
+      right: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       pointer-events: none;
+      gap: 4px;
     }
 
     .badge {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 4px 8px;
+      padding: 3px 7px;
       border-radius: 999px;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      white-space: nowrap;
     }
 
-    .badge-num {
-      background: rgba(245, 242, 236, 0.88);
-      color: var(--ink);
-    }
+    .badge-num { background: rgba(250, 249, 247, 0.94); color: var(--ink); }
+    .badge-rarity { background: rgba(250, 249, 247, 0.95); color: var(--common); }
 
-    .badge-rarity {
-      background: rgba(245, 242, 236, 0.92);
-      color: var(--common);
-    }
-
-    .widget[data-rarity="uncommon"] .badge-rarity { color: var(--uncommon); background: rgba(230, 239, 236, 0.94); }
-    .widget[data-rarity="rare"] .badge-rarity { color: var(--rare); background: rgba(239, 235, 245, 0.94); }
-    .widget[data-rarity="ultra"] .badge-rarity { color: var(--ultra); background: rgba(251, 241, 234, 0.96); }
+    .widget[data-rarity="uncommon"] .badge-rarity { color: var(--uncommon); background: rgba(230, 239, 236, 0.96); }
+    .widget[data-rarity="rare"] .badge-rarity { color: var(--rare); background: rgba(239, 235, 245, 0.96); }
+    .widget[data-rarity="ultra"] .badge-rarity { color: var(--ultra); background: rgba(251, 241, 234, 0.97); }
 
     .front-meta {
       position: absolute;
-      left: 13px;
-      right: 13px;
-      bottom: 12px;
+      left: 11px;
+      right: 11px;
+      bottom: 10px;
       color: #F8F6F1;
       pointer-events: none;
     }
 
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-    }
+    .card-title { font-size: clamp(12px, 4.2vw, 15px); font-weight: 700; line-height: 1.18; letter-spacing: -0.01em; }
+    .card-hint { margin-top: 2px; font-size: clamp(9px, 3vw, 10.5px); color: rgba(245, 242, 236, 0.85); }
 
-    .card-hint {
-      margin-top: 3px;
-      font-size: 10.5px;
-      color: rgba(245, 242, 236, 0.82);
-    }
-
-    /* Back face */
     .back {
       transform: rotateY(180deg);
-      padding: 18px 16px;
+      padding: 14px 13px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -225,95 +208,38 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
     }
 
-    .odds-pill {
-      padding: 3px 7px;
-      border-radius: 999px;
-      background: var(--common-bg);
-      color: var(--ink);
-      font-size: 9.5px;
-    }
+    .odds-pill { padding: 2px 6px; border-radius: 999px; background: var(--common-bg); color: var(--ink); font-size: 9px; }
+    .back-body { display: flex; flex-direction: column; gap: 8px; }
+    .back-title { font-size: clamp(13px, 4.5vw, 17px); font-weight: 700; line-height: 1.18; color: var(--ink); }
+    .back-fact { font-size: clamp(10.5px, 3.6vw, 12.5px); line-height: 1.45; color: #4A453E; }
+    .back-stat { padding: 7px 9px; border-radius: 8px; background: rgba(224, 216, 202, 0.35); font-size: clamp(9.5px, 3.1vw, 11px); color: var(--muted); line-height: 1.35; }
+    .back-foot { display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 7px; }
 
-    .back-body {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .back-title {
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: var(--ink);
-    }
-
-    .back-fact {
-      font-size: 13px;
-      line-height: 1.5;
-      color: #4A453E;
-    }
-
-    .back-stat {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(224, 216, 202, 0.35);
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .back-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10px;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-
-    /* Controls bar */
     .controls {
+      flex: 0 0 auto;
       width: 100%;
+      max-width: 240px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .collection {
-      display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--muted);
     }
 
-    .dots {
-      display: flex;
-      gap: 4px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--border);
-      transition: transform 0.25s ease, background 0.25s ease;
-    }
-
+    .collection { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .dots { display: flex; gap: 3px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: transform 0.25s ease, background 0.25s ease; }
     .dot.unlocked[data-r="common"] { background: var(--common); }
     .dot.unlocked[data-r="uncommon"] { background: var(--uncommon); }
     .dot.unlocked[data-r="rare"] { background: var(--rare); }
     .dot.unlocked[data-r="ultra"] { background: var(--ultra); box-shadow: 0 0 0 2px rgba(210, 160, 116, 0.35); }
-    .dot.current { transform: scale(1.28); }
+    .dot.current { transform: scale(1.25); }
 
     .btn-pull {
       appearance: none;
@@ -321,34 +247,38 @@
       background: var(--surface);
       color: var(--ink);
       font: inherit;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 6px 11px;
+      padding: 5px 9px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
     }
 
-    .btn-pull:hover {
-      background: #EAE4D9;
-      border-color: #CFC4B2;
-    }
-
-    .btn-pull:active {
-      transform: scale(0.96);
-    }
+    .btn-pull:hover { background: #EAE4D9; border-color: #CFC4B2; }
+    .btn-pull:active { transform: scale(0.96); }
 
     .toast {
-      height: 14px;
-      font-size: 10px;
+      flex: 0 0 auto;
+      min-height: 0;
+      height: 12px;
+      font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       color: var(--ultra);
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
     }
 
     .toast.show { opacity: 1; }
+
+    @media (max-height: 360px) {
+      .widget { gap: 6px; padding: 4px; }
+      .toast { display: none; }
+      .controls { max-width: 215px; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .card-wrap, .front img, .sheen, .dot, .btn-pull { transition: none !important; animation: none !important; }
@@ -369,7 +299,7 @@
           </div>
           <div class="front-meta">
             <div class="card-title" id="cardTitle">Service &amp; Research</div>
-            <div class="card-hint">Tap card to flip · Fun fact inside</div>
+            <div class="card-hint">Tap to flip · Fun fact</div>
           </div>
         </div>
 
@@ -385,7 +315,7 @@
           </div>
           <div class="back-foot">
             <span id="backTag">Starter Pack · v1</span>
-            <span>Tap to flip back ↺</span>
+            <span>Flip back ↺</span>
           </div>
         </div>
       </div>
@@ -457,6 +387,7 @@
     const STORE_KEY = 'alonso_starter_pack_seen_v1';
     const widget = document.getElementById('widget');
     const scene = document.getElementById('scene');
+    const wrap = document.getElementById('cardWrap');
     const cardImg = document.getElementById('cardImg');
     const cardNum = document.getElementById('cardNum');
     const cardRarity = document.getElementById('cardRarity');
@@ -484,7 +415,6 @@
     }
 
     function weightedPick(excludeId) {
-      // Weighted random draw honoring exact drop rates; avoid repeating same card on manual pull when possible
       const pool = excludeId && DECK.length > 1 ? DECK.filter(c => c.id !== excludeId) : DECK;
       const total = pool.reduce((s, c) => s + c.weight, 0);
       let r = Math.random() * total;
@@ -521,6 +451,7 @@
       seen.add(card.id);
       saveSeen();
 
+      wrap.style.transform = '';
       scene.classList.remove('is-flipped');
       widget.setAttribute('data-rarity', card.id);
       cardImg.src = card.img;
@@ -553,6 +484,7 @@
     }
 
     function toggleFlip() {
+      wrap.style.transform = '';
       scene.classList.toggle('is-flipped');
     }
 
@@ -569,9 +501,7 @@
       renderCard(next, true);
     });
 
-    // Subtle pointer tilt on hover (disabled when flipped or reduced motion)
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const wrap = document.getElementById('cardWrap');
       scene.addEventListener('mousemove', (e) => {
         if (scene.classList.contains('is-flipped')) { wrap.style.transform = ''; return; }
         const rect = scene.getBoundingClientRect();
@@ -584,7 +514,6 @@
       });
     }
 
-    // Initial weighted draw on load
     renderCard(weightedPick(null), false);
   </script>
 </body>
